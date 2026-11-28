@@ -134,7 +134,7 @@
   .teaser h3{margin:4px 0 4px;font-size:20px;line-height:1.2}
   .teaser p{margin:0;color:var(--muted);font-size:15px}
 </style>
-<link rel="stylesheet" href="cat/cat.css?v=4">
+<link rel="stylesheet" href="cat/cat.css?v=5">
 <style>
   /* cat.css-Feinheiten an den Behörden-Look anpassen */
   .cat-opt .L{background:var(--soft)}
@@ -198,6 +198,11 @@
   .ptile:first-child{background:var(--yellow);color:var(--navy)}
   .atile{border:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
   .standcard .big{color:var(--navy)}
+  /* Fester App-Rahmen: nichts federt oder verschiebt sich, nur der Inhalt scrollt */
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%;padding-bottom:0!important;touch-action:pan-y}
+  #scroller{position:absolute;top:0;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch;background-color:var(--navy);background-image:var(--hexbg);background-size:120px 104px}
+  .tiles,.ptiles,.qrow{overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+  .modal .sheet{overscroll-behavior:none;overflow-x:hidden}
   /* Fokus-Modus bleibt bewusst schlicht: weiß, ruhig, nur Frage + Antworten */
   #sessModal{background:#fff;color:var(--ink)}
   #sessModal .sheet{background:#fff;color:var(--ink)}
@@ -207,6 +212,7 @@
 
 </head>
 <body>
+<div id="scroller">
 <header class="hdr">
   <div class="brand"><svg class="hx" viewBox="0 0 30 34"><polygon points="15,1 29,9 29,25 15,33 1,25 1,9" fill="#002439" stroke="#f6b400" stroke-width="2.5"/><text x="15" y="21.5" text-anchor="middle" font-family="Inter,Arial" font-weight="900" font-size="11" fill="#fff">CAT</text></svg><div>CAT &amp; Wissen<span>Lerntrainer für Bewerber</span></div></div>
   <div class="unoff">inoffiziell</div>
@@ -216,6 +222,7 @@
   <section id="v-cat" class="hidden"></section>
   <section id="v-wissen" class="hidden"></section>
   <section id="v-mehr" class="hidden"></section>
+</div>
 </div>
 
 <div class="modal hidden" id="sessModal"><div class="sheet" id="sessSheet"></div></div>
@@ -228,22 +235,22 @@
   <button data-v="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</button>
 </nav>
 
-<script src="cat/config.js?v=4"></script>
-<script src="cat/core.js?v=4"></script>
-<script src="cat/gen-mathe.js?v=4"></script>
-<script src="cat/gen-logik.js?v=4"></script>
-<script src="cat/gen-analogie.js?v=4"></script>
-<script src="cat/gen-matrizen.js?v=4"></script>
-<script src="cat/gen-sprache.js?v=4"></script>
-<script src="cat/gen-raum.js?v=4"></script>
-<script src="cat/gen-technik.js?v=4"></script>
-<script src="cat/gen-wissen.js?v=4"></script>
-<script src="cat/gen-konz.js?v=4"></script>
-<script src="cat/cat-app.js?v=4"></script>
-<script src="cat/vw-dienstgrade.js?v=4"></script>
-<script src="cat/vw-wissen.js?v=4"></script>
-<script src="cat/vw-wissen2.js?v=4"></script>
-<script src="cat/vw-app.js?v=4"></script>
+<script src="cat/config.js?v=5"></script>
+<script src="cat/core.js?v=5"></script>
+<script src="cat/gen-mathe.js?v=5"></script>
+<script src="cat/gen-logik.js?v=5"></script>
+<script src="cat/gen-analogie.js?v=5"></script>
+<script src="cat/gen-matrizen.js?v=5"></script>
+<script src="cat/gen-sprache.js?v=5"></script>
+<script src="cat/gen-raum.js?v=5"></script>
+<script src="cat/gen-technik.js?v=5"></script>
+<script src="cat/gen-wissen.js?v=5"></script>
+<script src="cat/gen-konz.js?v=5"></script>
+<script src="cat/cat-app.js?v=5"></script>
+<script src="cat/vw-dienstgrade.js?v=5"></script>
+<script src="cat/vw-wissen.js?v=5"></script>
+<script src="cat/vw-wissen2.js?v=5"></script>
+<script src="cat/vw-app.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -283,6 +290,27 @@
   var hex = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="104" viewBox="0 0 120 104"><path d="M30 2 L90 2 L118 52 L90 102 L30 102 L2 52 Z" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2"/></svg>';
   document.documentElement.style.setProperty('--camo', camo(800, 420, 70, 11));
   document.documentElement.style.setProperty('--hexbg', 'url("data:image/svg+xml,' + encodeURIComponent(hex) + '")');
+
+  /* ---------- Kein Federn / seitliches Verschieben (iOS) ---------- */
+  (function () {
+    var sx = 0, sy = 0, box = null, hbox = null;
+    document.addEventListener('touchstart', function (e) {
+      var t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+      box = e.target.closest ? e.target.closest('.modal .sheet, #scroller') : null;
+      hbox = e.target.closest ? e.target.closest('.tiles, .ptiles, .qrow, .cat-fig') : null;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches.length > 1) return;
+      var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        if (hbox && hbox.scrollWidth > hbox.clientWidth + 1) return; // Karussells dürfen seitlich wischen
+        e.preventDefault(); return;
+      }
+      if (!box || box.scrollHeight <= box.clientHeight + 1) { e.preventDefault(); return; }
+      var top = box.scrollTop <= 0, bottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
+      if ((top && dy > 0) || (bottom && dy < 0)) e.preventDefault();
+    }, { passive: false });
+  })();
 
   /* ---------- Zustand ---------- */
   var KEY = 'catcoach_v1';
@@ -359,7 +387,7 @@
     if (VIEWS.indexOf(v) < 0) v = 'start'; view = v;
     VIEWS.forEach(function (x) { $('v-' + x).classList.toggle('hidden', x !== v); });
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
-    render(); window.scrollTo(0, 0);
+    render(); $('scroller').scrollTop = 0;
   }
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { var v = b.getAttribute('data-v'); if (location.hash !== '#' + v) location.hash = v; else show(v); }; });
   window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
