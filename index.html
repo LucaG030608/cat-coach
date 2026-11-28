@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CAT & Wissen – inoffizieller Lerntrainer</title>
+<meta name="description" content="Inoffizielle Lern-App zur Vorbereitung auf den CAT und den Dienstantritt. Kein Angebot der Bundeswehr.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CAT & Wissen">
+<meta name="theme-color" content="#13293d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Schlichter Behörden-Look: Marineblau auf Weiß, PT Sans – ohne Logos/Hoheitszeichen */
+  :root{
+    --bg:#ffffff; --bg2:#f2f4f6; --ink:#13293d; --muted:#4d5f70; --line:#d9e0e6;
+    --glass:#ffffff; --glass2:#ffffff; --gline:#d9e0e6; --fill:#eef1f4;
+    --accent:#13293d; --accent2:#13293d; --accent-ink:#ffffff; --soft:#e5ebf0;
+    --ok:#2b7a4b; --okfill:#e4f2ea; --bad:#b3261e; --warn:#9a5b00;
+    --shadow:none; --hl:none;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg2);color:var(--ink);font-family:"PT Sans","Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  a{color:var(--ink)}
+  b,strong,h1,h2,h3,.t,.st,.big,.btn,.sec{font-weight:700}
+  /* Kopfbereich */
+  .hdr{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{font-weight:700;font-size:18px;letter-spacing:.3px;text-transform:uppercase}
+  .brand span{display:block;font-size:11px;font-weight:400;letter-spacing:.5px;color:var(--muted);text-transform:none}
+  .unoff{font-size:11px;border:1px solid var(--line);border-radius:3px;padding:3px 7px;color:var(--muted);white-space:nowrap}
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px 24px}
+  .hero{background:var(--ink);color:#fff;margin:0 -16px;padding:26px 20px 24px}
+  .hero .kick{font-size:12px;text-transform:uppercase;letter-spacing:.8px;opacity:.8}
+  .hero h1{font-size:30px;line-height:1.1;margin:6px 0 8px}
+  .hero p{margin:0;opacity:.9}
+  .hero .cd{display:flex;gap:18px;margin-top:16px}
+  .hero .cd div{font-size:12px;opacity:.85} .hero .cd b{display:block;font-size:26px;opacity:1}
+  /* Untere Navigation */
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--line);display:flex;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  nav button{flex:1;background:none;border:none;color:var(--muted);font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-top:3px solid transparent;cursor:pointer}
+  nav button.on{color:var(--ink);border-top-color:var(--ink)}
+  nav svg{width:22px;height:22px}
+  /* Gemeinsame Bausteine (von CAT- und Wissens-Modul genutzt) */
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:22px 0 14px}
+  .top h1{font-size:28px;line-height:1.1;margin:0}
+  .top .sub{font-size:15px;color:var(--muted);margin-top:4px}
+  .iconbtn{width:40px;height:40px;border-radius:4px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;padding:0}
+  .iconbtn svg{width:20px;height:20px}
+  .sec{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:24px 2px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .sec .link,.link{font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);background:none;border:none;text-decoration:underline;padding:0;cursor:pointer;font-weight:700}
+  .card{background:#fff;border:1px solid var(--line);border-radius:4px;padding:2px 16px;margin:0 0 12px}
+  .card.pad{padding:16px}
+  .row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row.tap{cursor:pointer}
+  .row .ic{width:40px;height:40px;border-radius:4px;background:var(--soft);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+  .row .ic svg{width:20px;height:20px}
+  .row .tx{flex:1;min-width:0}
+  .row .t{font-size:17px}
+  .row .m{font-size:14px;color:var(--muted);margin-top:1px}
+  .row .end{flex:none;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .row .end svg{width:18px;height:18px}
+  .done-dot{width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center}
+  .done-dot svg{width:14px;height:14px}
+  .muted{color:var(--muted);font-size:15px}
+  .small{font-size:14px}
+  button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .btn,.btn2,.btn-danger,.pill,.ghost,.mini{border-radius:4px;padding:13px 16px;font-weight:700;border:2px solid var(--ink)}
+  .btn{background:var(--ink);color:#fff;width:100%}
+  .btn:disabled{opacity:.4}
+  .btn2{background:#fff;color:var(--ink);width:100%}
+  .btn-danger{background:var(--bad);border-color:var(--bad);color:#fff;width:100%}
+  .btnrow{display:flex;gap:8px;margin-top:12px}
+  .btnrow>*{flex:1}
+  .mini{padding:8px 12px;font-size:15px;width:auto}
+  .pill{padding:8px 14px;font-size:15px;background:#fff;color:var(--ink);width:auto}
+  .pill.acc{background:var(--ink);color:#fff}
+  .ghost{background:#fff;color:var(--ink);padding:6px 10px;font-size:14px;border-width:1px;width:auto}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:3px;background:var(--soft);color:var(--ink)}
+  .tag.g{background:var(--okfill);color:var(--ok)}
+  .bar{height:8px;background:var(--fill);border-radius:2px;overflow:hidden;margin:8px 0}
+  .bar>div{height:100%;background:var(--ink);width:0}
+  .bar.over>div{background:var(--warn)}
+  .fb{border-radius:4px;background:var(--fill);padding:10px 12px 10px 16px;margin-top:10px;font-size:15px;position:relative;border-left:4px solid var(--muted)}
+  .fb.ok{border-left-color:var(--ok);background:var(--okfill)} .fb.bad{border-left-color:var(--bad);background:#fbeaea} .fb.warn{border-left-color:var(--warn)} .fb.info{border-left-color:var(--ink)}
+  ul.tips{margin:4px 0 0 18px;padding:0} ul.tips li{margin:6px 0}
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}
+  .toggle input{width:auto;transform:scale(1.3);accent-color:var(--ink)}
+  label{display:block;font-size:14px;color:var(--muted);margin:10px 0 5px}
+  input,select,textarea{font:inherit;width:100%;padding:11px 12px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+  .stat .sv{font-size:20px;font-weight:700}
+  .goal{padding:11px 0;border-bottom:1px solid var(--line)} .goal:last-child{border-bottom:none}
+  .goal .top2{display:flex;justify-content:space-between}
+  .big{font-size:30px}
+  .inline{display:flex;gap:8px;align-items:center}
+  .summary{text-align:center;padding-top:24px}
+  .sumic{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center}
+  .sumic svg{width:32px;height:32px}
+  .phase{display:flex;gap:3px;margin:4px 0}
+  .phase div{height:6px;background:var(--fill)} .phase div.cur{background:var(--ink)}
+  details summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  .hidden{display:none!important}
+  /* Dialoge */
+  .modal{position:fixed;inset:0;background:rgba(19,41,61,.45);display:flex;align-items:flex-end;justify-content:center;z-index:40}
+  .modal .sheet{background:#fff;width:100%;max-width:640px;border-radius:6px 6px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  .sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .sheethead .ttl{font-weight:700;font-size:19px}
+  /* FOKUS-MODUS: beim Test und beim aktiven Lernen nur das Nötigste */
+  #sessModal{background:#fff;align-items:stretch;z-index:30}
+  #sessModal .sheet{max-width:640px;height:100%;max-height:100%;border-radius:0;padding:0 18px calc(24px + env(safe-area-inset-bottom));margin:0 auto}
+  body.focus{overflow:hidden}
+  body.focus .hdr, body.focus nav, body.focus .wrap{display:none}
+  .shead{position:sticky;top:0;z-index:3;background:#fff;margin:0 -18px 14px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+  .shead .pill{border-width:1px;padding:6px 12px;font-size:14px}
+  .shead .sc{text-align:center;min-width:0}
+  .shead .st{font-size:15px}
+  .shead .muted{font-size:13px}
+  .cat-stem{font-size:20px!important}
+  .cat-opt{border-radius:4px!important;box-shadow:none!important;border:1px solid var(--line)!important;background:#fff!important}
+  .cat-opt.on{border:2px solid var(--ink)!important;background:var(--soft)!important}
+  .cat-opt.ok{border:2px solid var(--ok)!important;background:var(--okfill)!important}
+  .cat-opt.bad{border:2px solid var(--bad)!important}
+  .cat-opt .L{border-radius:3px!important}
+  .flash{min-height:240px;display:flex;flex-direction:column;justify-content:center}
+  .foot{font-size:13px;color:var(--muted);margin:26px 2px 10px;border-top:1px solid var(--line);padding-top:12px}
+  .teaser{background:#fff;border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:12px;cursor:pointer}
+  .teaser .kick{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+  .teaser h3{margin:4px 0 4px;font-size:20px;line-height:1.2}
+  .teaser p{margin:0;color:var(--muted);font-size:15px}
+</style>
+<link rel="stylesheet" href="cat/cat.css">
+<style>
+  /* cat.css-Feinheiten an den Behörden-Look anpassen */
+  .cat-opt .L{background:var(--soft)}
+  .dgcell{border-radius:4px!important;background:#fff!important}
+  .chip2{border-radius:3px!important;border:1px solid var(--line)!important;background:#fff!important}
+  .chip2.on{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+  .rx-grid button{border-radius:4px}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="brand">CAT &amp; Wissen<span>Lerntrainer für Bewerber</span></div>
+  <div class="unoff">inoffiziell</div>
+</header>
+<div class="wrap">
+  <section id="v-start"></section>
+  <section id="v-cat" class="hidden"></section>
+  <section id="v-wissen" class="hidden"></section>
+  <section id="v-mehr" class="hidden"></section>
+</div>
+
+<div class="modal hidden" id="sessModal"><div class="sheet" id="sessSheet"></div></div>
+<div class="modal hidden" id="dlgModal"><div class="sheet" id="dlgSheet"></div></div>
+
+<nav>
+  <button data-v="start" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>Start</button>
+  <button data-v="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>CAT-Test</button>
+  <button data-v="wissen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Wissen</button>
+  <button data-v="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</button>
+</nav>
+
+<script src="cat/config.js"></script>
+<script src="cat/core.js"></script>
+<script src="cat/gen-mathe.js"></script>
+<script src="cat/gen-logik.js"></script>
+<script src="cat/gen-analogie.js"></script>
+<script src="cat/gen-matrizen.js"></script>
+<script src="cat/gen-sprache.js"></script>
+<script src="cat/gen-raum.js"></script>
+<script src="cat/gen-technik.js"></script>
+<script src="cat/gen-wissen.js"></script>
+<script src="cat/gen-konz.js"></script>
+<script src="cat/cat-app.js"></script>
+<script src="cat/vw-dienstgrade.js"></script>
+<script src="cat/vw-wissen.js"></script>
+<script src="cat/vw-wissen2.js"></script>
+<script src="cat/vw-app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function parseD(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function fmtD(d) { return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
+  function today0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function mmss(sec) { if (sec == null || !isFinite(sec)) return '–'; sec = Math.max(0, Math.round(sec)); var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + ('0' + s).slice(-2); }
+  var IC = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+    rest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+    target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  };
+
+  /* ---------- Zustand ---------- */
+  var KEY = 'catcoach_v1';
+  var S = { dienst: '2027-04-01', cat: null, vw: null };
+  try { var r = lsGet(KEY); if (r) Object.assign(S, JSON.parse(r)); } catch (e) {}
+  function save() { lsSet(KEY, JSON.stringify(S)); }
+
+  /* ---------- Dialoge ---------- */
+  function openDlg(h) { $('dlgSheet').innerHTML = h; $('dlgModal').classList.remove('hidden'); }
+  function closeDlg() { $('dlgModal').classList.add('hidden'); }
+  function confirmDlg(t, x, ok, fn, danger) { openDlg('<div class="sheethead"><div class="ttl">' + esc(t) + '</div></div><p class="muted">' + esc(x) + '</p><div class="btnrow"><button class="btn2" id="cNo">Abbrechen</button><button class="' + (danger ? 'btn-danger' : 'btn') + '" id="cYes">' + esc(ok) + '</button></div>'); $('cNo').onclick = closeDlg; $('cYes').onclick = function () { closeDlg(); fn(); }; }
+  function toast(t) { openDlg('<div class="sheethead"><div class="ttl">' + esc(t) + '</div></div><div class="btnrow"><button class="btn" id="tOk">OK</button></div>'); $('tOk').onclick = closeDlg; }
+  var wl = null;
+  function wake(on) { try { if (on && navigator.wakeLock && !wl) navigator.wakeLock.request('screen').then(function (w) { wl = w; }); if (!on && wl) { wl.release(); wl = null; } } catch (e) {} }
+  function closeSess() { $('sessModal').classList.add('hidden'); wake(false); render(); }
+  function topbar(t, sub) { return '<div class="top"><div><h1>' + esc(t) + '</h1>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div></div>'; }
+  function stat(k, v) { return '<div class="stat"><div class="muted small">' + k + '</div><div class="sv">' + v + '</div></div>'; }
+
+  /* Fokus-Modus: sobald ein Test/Lernblock läuft, Kopf und Navigation ausblenden */
+  new MutationObserver(function () { document.body.classList.toggle('focus', !$('sessModal').classList.contains('hidden')); })
+    .observe($('sessModal'), { attributes: true, attributeFilter: ['class'] });
+
+  window.BFT = { S: S, save: save, parseD: parseD, iso: iso, today0: today0, addDays: addDays, fmtD: fmtD, mmss: mmss, esc: esc, IC: IC,
+    topbar: topbar, bindTop: function () {}, confirmDlg: confirmDlg, toast: toast, wake: wake, closeSess: closeSess, stat: stat, dayUnits: function () { return []; } };
+  CAT.ui.init(window.BFT); CAT.vw.init(window.BFT);
+
+  /* ---------- Startseite ---------- */
+  function renderStart() {
+    var t = today0(), td = S.cat && S.cat.testDate ? parseD(S.cat.testDate) : parseD(S.dienst);
+    var dl = Math.max(0, Math.round((td - t) / 864e5));
+    var h = '<div class="hero"><div class="kick">Vorbereitung</div><h1>Bereit für den CAT.</h1><p>Adaptiv üben wie im Karrierecenter und das Vorwissen für den Dienstantritt sicher lernen.</p>';
+    h += '<div class="cd"><div><b>' + dl + '</b>Tage bis zum Test</div><div><b>' + fmtD(td) + '</b>Testdatum</div></div></div>';
+    h += '<div class="sec">Heute</div>' + (CAT.ui.heuteCard() || '').replace(/<div class="sec">[\s\S]*?<\/div>/, '');
+    h += '<div class="sec">Weiter lernen</div>';
+    h += '<div class="teaser" data-go="cat"><div class="kick">CAT-Test</div><h3>Prüfungssimulation & Training</h3><p>Analogien, Matrizen, Mathe, Rechtschreibung, Technik, Reaktion – mit Zeitregeln wie im echten Test.</p></div>';
+    h += '<div class="teaser" data-go="wissen"><div class="kick">Wissen</div><h3>Dienstgrade, Gruß, Merkwörter & mehr</h3><p>Themen frei wählen, abfragen und ins Heft schreiben – mit Originalabzeichen.</p></div>';
+    h += '<div class="foot">Inoffizielle Lern-App. Kein Angebot der Bundeswehr. Inhalte nach öffentlichen Quellen (u. a. bundeswehr.de, Soldatengesetz); Dienstgradabzeichen: Infografik „Dienstgrade“ © Bundeswehr. Für verbindliche Informationen: bundeswehrkarriere.de.</div>';
+    $('v-start').innerHTML = h;
+    CAT.ui.bindHeute($('v-start'));
+    Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) { b.onclick = function () { location.hash = b.getAttribute('data-go'); }; });
+  }
+
+  /* ---------- Mehr ---------- */
+  function renderMehr() {
+    var h = topbar('Mehr', 'Daten, Sicherung und Hinweise');
+    h += '<div class="sec">Daten</div><div class="card">';
+    h += '<div class="row tap" id="mOut"><div class="tx"><div class="t">Sicherung kopieren</div><div class="m">Lernstand als Text speichern (z. B. in Notizen)</div></div><div class="end">' + IC.chev + '</div></div>';
+    h += '<div class="row tap" id="mIn"><div class="tx"><div class="t">Sicherung einfügen</div><div class="m">Auch ein Backup aus dem BFT-Coach wird erkannt (CAT- und Wissens-Stand)</div></div><div class="end">' + IC.chev + '</div></div></div>';
+    h += '<div class="sec">Hinweis</div><div class="card pad"><p style="margin-top:0">Diese App ist ein privates, <b>inoffizielles</b> Lernprojekt und steht in keiner Verbindung zur Bundeswehr.</p><p>Die echten CAT-Aufgaben sind nicht öffentlich. Aufgabentypen, Zeiten und Abläufe sind nach öffentlich zugänglichen Quellen nachgebildet; genaue Werte sind Schätzungen.</p><p style="margin-bottom:0">Offizielle Informationen und den Assessment-Trainer findest du auf <a href="https://www.bundeswehrkarriere.de/dialog/digitales-karrierecenter/assessment-trainer" target="_blank" rel="noopener">bundeswehrkarriere.de</a>.</p></div>';
+    $('v-mehr').innerHTML = h;
+    $('mOut').onclick = function () { openDlg('<div class="sheethead"><div class="ttl">Sicherung</div></div><p class="muted small">Markieren und kopieren:</p><textarea rows="6" readonly>' + esc(JSON.stringify({ catcoach: 1, cat: S.cat, vw: S.vw, dienst: S.dienst })) + '</textarea><div class="btnrow"><button class="btn" id="tOk">OK</button></div>'); $('tOk').onclick = closeDlg; };
+    $('mIn').onclick = function () {
+      openDlg('<div class="sheethead"><div class="ttl">Sicherung einfügen</div></div><textarea id="bTxt" rows="6" placeholder="Sicherung hier einfügen"></textarea><div id="bErr"></div><div class="btnrow"><button class="btn2" id="cNo">Abbrechen</button><button class="btn" id="cYes">Übernehmen</button></div>');
+      $('cNo').onclick = closeDlg;
+      $('cYes').onclick = function () {
+        try { var o = JSON.parse($('bTxt').value); if (!o || (!o.cat && !o.vw)) throw 0; if (o.cat) S.cat = o.cat; if (o.vw) S.vw = o.vw; if (o.dienst) S.dienst = o.dienst; save(); CAT.ui.init(window.BFT); CAT.vw.init(window.BFT); closeDlg(); render(); toast('Übernommen.'); }
+        catch (e) { $('bErr').innerHTML = '<div class="fb bad">Keine gültige Sicherung (CAT- oder Wissensdaten fehlen).</div>'; }
+      };
+    };
+  }
+
+  /* ---------- Navigation ---------- */
+  var VIEWS = ['start', 'cat', 'wissen', 'mehr'], view = 'start';
+  function render() {
+    if (view === 'start') renderStart();
+    if (view === 'cat') CAT.ui.render();
+    if (view === 'wissen') CAT.vw.render();
+    if (view === 'mehr') renderMehr();
+  }
+  function show(v) {
+    if (VIEWS.indexOf(v) < 0) v = 'start'; view = v;
+    VIEWS.forEach(function (x) { $('v-' + x).classList.toggle('hidden', x !== v); });
+    Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
+    render(); window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { var v = b.getAttribute('data-v'); if (location.hash !== '#' + v) location.hash = v; else show(v); }; });
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+  show(location.hash.replace('#', '') || 'start');
+})();
+</script>
+</body>
+</html>
