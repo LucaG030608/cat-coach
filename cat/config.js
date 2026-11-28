@@ -11,6 +11,7 @@ CAT.AREAS = {
   technik: { name: 'Technisches Verständnis', time: 30, intro: 'Zeichnungen und Fragen zu Zahnrädern, Riemen, Hebeln, Rollen, Stromkreisen und Physik. Wie im echten Test: Zeit für den ganzen Teil, Aufgaben werden schwerer, falsche Antworten geben Abzug (–⅓). Überspringen ist erlaubt.' },
   englisch: { name: 'Englisch', time: 60, intro: 'Lückensätze und Wortschatz. Wähle die richtige Antwort.' },
   konz: { name: 'Konzentration & Symbolrechnen', time: 60, intro: 'Symbole stehen für Zahlen – rechne damit unter Zeitdruck. Nicht nervös werden: Man soll nicht alles schaffen.' },
+  wege: { name: 'Fahrtstrecken rechts/links', time: 30, intro: 'Folge der weißen Strecke vom Start in Fahrtrichtung und zähle, wie oft rechts bzw. links abgebogen wird. Kategorie des offiziellen Assessment-Trainers.' },
   reaktion: { name: 'Reaktion', time: 3, intro: 'Ein roter Pfeil zeigt durch seine POSITION die Reihe (oben/Mitte/unten), ein blauer Pfeil durch seine RICHTUNG die Spalte (← links, ↑ Mitte, → rechts). Tippe das passende Feld. Alle 3 Sekunden kommt ein neues Signal. (Nachempfunden – die genaue Regel wird im Test vorher erklärt.)' },
   /* Zusatzbereiche: im echten CAT kaum oder gar nicht belegt → nur Training, nicht in der Simulation */
   logik: { name: 'Zahlenreihen & Logik', time: 90, extra: true, intro: 'Zahlenreihen, Figurenreihen, Schlussfolgerungen.' },

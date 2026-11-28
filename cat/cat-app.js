@@ -170,8 +170,11 @@
       SES = { kind, title: 'Simulation · ' + LB[c.laufbahn].short, feedback: false, test: true, secs, prior: (a) => (c.theta[a] || 0) * 0.5 };
     } else if (kind === 'atr') {
       // Nachbau des offiziellen Online-Assessment-Trainers: 25 gemischte Fragen, 20 Min. Gesamtzeit, Uhr sichtbar
+      // Aufbau wie geprüft (28.11.2026): 5 Kategorien × 5 Fragen gemischt, 20 Min. Gesamtzeit sichtbar, nach jeder Antwort richtig/falsch + Lösung
       secs = [{ area: 'mix', n: 25, mode: 'section', time: 1200 }];
-      SES = { kind, title: 'Wie der Online-Trainer', feedback: false, test: true, uniform: true, secs, prior: (a) => (c.theta[a] || 0) * 0.5 };
+      const cats = ['matrizen', 'sprache', 'englisch', 'wege', 'analogie'];
+      SES = { kind, title: 'Wie der Online-Trainer', feedback: true, test: true, secs, prior: (a) => (c.theta[a] || 0) * 0.5,
+        order: C.R.shuffle(cats.flatMap((a) => [a, a, a, a, a])) };
     } else if (kind === 'area') {
       const sec = defSection(opt.area, opt.n || 15);
       if (opt.area === 'reaktion') sec.n = 20;
@@ -217,7 +220,7 @@
       mist = SES.mistQ.shift(); item = JSON.parse(JSON.stringify(mist.item)); area = item.area;
     }
     if (!item) {
-      if (area === 'mix') area = pickMixArea();
+      if (area === 'mix') area = SES.order ? SES.order[SES.inSec] : pickMixArea();
       let level;
       if (sec.adaptive === false) level = Math.min(5, 1 + Math.floor(SES.inSec / sec.n * 5)); // klassisch: steigende Schwierigkeit
       else {
@@ -229,7 +232,7 @@
       }
       // Interleaving: nicht zweimal derselbe Aufgabentyp hintereinander
       for (let t = 0; t < 4; t++) {
-        item = C.generate(area, level, sec.type);
+        item = C.generate(area, level, sec.type || (SES.order && area === 'sprache' ? 'rechtschreibung' : undefined));
         if (!item || sec.type || item.type !== SES.lastType) break;
       }
     }
@@ -277,7 +280,7 @@
     return (sec.time >= 120 ? 'bis ' + Math.round(sec.time / 60) + ' Min.' : sec.time + ' s') + ' je Aufgabe';
   }
   function drawIntro() {
-    const sec = curSec(), a = AREAS[sec.area] || { name: 'Gemischte Aufgaben', intro: 'Aufbau wie der offizielle Assessment-Trainer der Bundeswehr: 25 Fragen aus allen Bereichen in zufälliger Reihenfolge, 20 Minuten für alles, Restzeit sichtbar. Leichte Fragen zügig beantworten, damit Zeit für schwere bleibt; bei Unsicherheit raten.' };
+    const sec = curSec(), a = AREAS[sec.area] || { name: 'Gemischte Aufgaben', intro: 'Nachbau des offiziellen Assessment-Trainers (geprüft am 28.11.2026): je 5 Fragen aus Matrizen, Rechtschreibung, Englisch, Fahrtstrecken rechts/links und Wortanalogien – gemischt, 20 Minuten für alles, Restzeit sichtbar. Nach jeder Antwort siehst du richtig/falsch und die Lösung. Leichte Fragen zügig beantworten.' };
     let h = head(sectionLabel());
     h += '<div class="cat-intro"><div class="muted small">Teil ' + (SES.secIdx + 1) + ' von ' + SES.secs.length + '</div><h2>' + B.esc(a.name) + '</h2><p>' + B.esc(a.intro) + '</p>';
     h += '<div class="card pad"><div class="grid2">' + B.stat(sec.mode === 'block' ? 'Signale' : sec.mode === 'section' ? 'Aufgaben (max.)' : 'Aufgaben', sec.n) + B.stat('Zeit', secTimeText(sec)) + '</div>';
@@ -355,7 +358,7 @@
     const it = SES.cur;
     const { ok, secs } = record(timeout, skipped);
     if (!SES.feedback) { advance(); return; }
-    clearInterval(TIMER);
+    if (curSec().mode !== 'section') clearInterval(TIMER);
     if (it.kind === 'mc') document.querySelectorAll('.cat-opt').forEach((b) => { const i = +b.dataset.i; if (i === it.answer) b.classList.add('ok'); else if (i === SES.sel) b.classList.add('bad'); });
     if (it.kind === 'mark') document.querySelectorAll('.cat-mark button').forEach((b) => { const i = +b.dataset.m; if (it.answer.includes(i)) b.classList.add('ok'); else if (SES.sel.includes(i)) b.classList.add('bad'); });
     const tm = timeout ? 'Zeit abgelaufen. ' : '';
@@ -572,18 +575,19 @@
     const big = (id, kick, title, sub) => '<button class="ptile" id="' + id + '"><span class="pk">' + kick + '</span><span class="pt">' + title + '</span><span class="ps">' + sub + '</span></button>';
     h += '<div class="sec">Testen</div><div class="ptiles">';
     h += big('cSim', 'Simulation · ' + B.esc(LB[c.laufbahn].short), 'Wie im echten CAT', simDesc + ' · ca. ' + simMinutes() + ' Min.');
-    h += big('cAtr', 'Online-Trainer', '25 Fragen in 20 Min.', 'Gemischt, Uhr sichtbar');
+    h += big('cAtr', 'Offizieller Trainer nachgebaut', '25 Fragen in 20 Min.', 'Matrizen, Rechtschreibung, Englisch, Fahrtstrecken, Analogien');
     h += big('cPlace', c.placed ? 'Einstufung' : 'Start hier', c.placed ? 'Stand neu messen' : 'Einstufungstest', c.placed ? 'Zuletzt ' + B.fmtD(B.parseD(c.placed)) : 'Misst deinen Stand');
     h += '</div>';
-    const GLYPH = { analogie: 'A:B', matrizen: '▦', mathe: '+−', sprache: 'Abc', technik: '⚙', englisch: 'EN', reaktion: '⚡', konz: '山', logik: '1·2·3', raum: '◫', wissen: '?' };
+    const GLYPH = { wege: '↱', analogie: 'A:B', matrizen: '▦', mathe: '+−', sprache: 'Abc', technik: '⚙', englisch: 'EN', reaktion: '⚡', konz: '山', logik: '1·2·3', raum: '◫', wissen: '?' };
     const tile = (a) => {
       const sc = score(c.theta[a] || 0);
       return '<button class="atile" data-area="' + a + '"><span class="ag">' + GLYPH[a] + '</span><span class="an">' + B.esc(AREAS[a].name) + '</span>' +
         (c.placed && !AREAS[a].extra ? '<span class="ab"><i style="width:' + sc + '%"></i></span><span class="as">Stand ' + sc + '</span>' : '<span class="as">' + ((C.gens[a] || []).length === 1 ? '1 Aufgabentyp' : (C.gens[a] || []).length + ' Aufgabentypen') + '</span>') + '</button>';
     };
-    h += '<div class="sec">Bereich trainieren <span class="muted small">mit Erklärungen</span></div><div class="tgrid">' + areas.map(tile).join('') + '</div>';
+    const main = areas.concat(areas.includes('wege') ? [] : ['wege']);
+    h += '<div class="sec">Bereich trainieren <span class="muted small">mit Erklärungen</span></div><div class="tgrid">' + main.map(tile).join('') + '</div>';
     h += '<div class="qrow"><button class="qchip" id="cMist">↻ Fehler wiederholen' + (dm ? ' <b>' + dm + '</b>' : '') + '</button><button class="qchip" id="cPers">☺ Persönlichkeitsteil</button><button class="qchip" id="cExtra">＋ Zusatzbereiche</button></div>';
-    const extra = Object.keys(AREAS).filter((a) => !areas.includes(a));
+    const extra = Object.keys(AREAS).filter((a) => !main.includes(a));
     h += '<div class="tgrid hidden" id="cExtraGrid">' + extra.map(tile).join('') + '<div class="muted small" style="grid-column:1/-1">Im echten CAT kaum belegt – nur zur Ergänzung.</div></div>';
     // Verlauf
     const hist = c.hist.slice(-8).reverse();
