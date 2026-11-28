@@ -559,27 +559,32 @@
     h += '<div class="phase">' + PHASES.map((p) => '<div style="flex:' + (p.key === 'grund' ? 4 : p.key === 'aufbau' ? 3 : p.key === 'pruef' ? 2 : 0.6) + '" class="' + (p.key === ph.key ? 'cur' : '') + '"></div>').join('') + '</div>';
     if (ph.tip) h += '<div class="muted small" style="margin:2px 2px 0">' + B.esc(ph.tip) + '</div>';
     h += '<div class="sec">Heute' + (streak() > 1 ? ' <span class="tag g">' + streak() + ' Tage in Folge</span>' : '') + '</div><div class="card">' + (taskRow(t, 'catToday') || '<div class="row"><div class="tx">Kein Testtermin in der Zukunft. Datum unten anpassen.</div></div>') + '</div>';
-    // Stand
+    // Stand – kompakt; Details stehen auf den Bereichs-Kacheln
     const target = LB[c.laufbahn].target, areas = areasFor(c.laufbahn);
-    h += '<div class="sec">Dein Stand <span class="muted small">Ziel ' + target + ' (Orientierung)</span></div><div class="card pad">';
-    if (!c.placed) h += '<div class="muted small" style="margin-bottom:6px">Noch geschätzt – mach zuerst den Einstufungstest.</div>';
-    areas.forEach((a) => { const s = score(c.theta[a] || 0); h += '<div class="goal"><div class="top2"><span>' + B.esc(AREAS[a].name) + '</span><b>' + (c.placed ? s : '–') + '</b></div>' + levelBar(c.placed ? s : 0, target) + '</div>'; });
-    if (c.placed) { const ov = Math.round(areas.reduce((s, a) => s + score(c.theta[a] || 0), 0) / areas.length); h += '<div class="inline" style="justify-content:space-between;margin-top:10px"><span class="muted">Gesamt (geschätzt)</span><span class="big">' + ov + '</span></div>'; }
-    h += '</div>';
-    // Üben
+    if (c.placed) {
+      const ov = Math.round(areas.reduce((s2, a) => s2 + score(c.theta[a] || 0), 0) / areas.length);
+      const weak = weakest(2).map((a) => AREAS[a].name).join(' & ');
+      h += '<div class="card pad standcard"><div class="inline" style="justify-content:space-between;align-items:flex-end"><div><div class="muted small">Gesamtstand (geschätzt)</div><div class="big">' + ov + '<span class="muted" style="font-size:15px"> / 100 · Ziel ' + target + '</span></div></div></div>' + levelBar(ov, target) + '<div class="muted small">Schwächste Bereiche: <b>' + B.esc(weak) + '</b></div></div>';
+    }
+    // Üben – große Karten zum Wischen (Testformen), Bereichs-Kacheln im Raster, kleine Extras
     const dm = dueMistakes(t).length;
-    h += '<div class="sec">Üben</div><div class="card">';
-    const simDesc = c.laufbahn === 'offizier' ? 'Analogien, Matrizen, Mathe · je bis 3 Min. pro Aufgabe' : LB[c.laufbahn].sections.length + ' Teile wie im Karrierecenter';
-    h += '<div class="row tap" id="cSim"><div class="ic">' + ICON.exam + '</div><div class="tx"><div class="t">Prüfungssimulation · ' + B.esc(LB[c.laufbahn].short) + '</div><div class="m">' + simDesc + ' · adaptiv, kein Zurück · ca. ' + simMinutes() + ' Min.</div></div><div class="end">' + B.IC.chev + '</div></div>';
-    h += '<div class="row tap" id="cAtr"><div class="ic">' + B.IC.clock + '</div><div class="tx"><div class="t">Wie der offizielle Online-Trainer</div><div class="m">25 gemischte Fragen · 20 Min. Gesamtzeit · Uhr sichtbar</div></div><div class="end">' + B.IC.chev + '</div></div>';
-    h += '<div class="row tap" id="cPlace"><div class="ic">' + B.IC.target + '</div><div class="tx"><div class="t">' + (c.placed ? 'Einstufungstest wiederholen' : 'Einstufungstest') + '</div><div class="m">' + (c.placed ? 'Zuletzt am ' + B.fmtD(B.parseD(c.placed)) : 'Misst deinen Stand in allen Bereichen') + '</div></div><div class="end">' + B.IC.chev + '</div></div>';
-    h += '<div class="row tap" id="cMist"><div class="ic">' + ICON.redo + '</div><div class="tx"><div class="t">Fehler wiederholen</div><div class="m">' + (dm ? dm + ' fällig' : 'Nichts fällig') + ' · ' + c.mist.length + ' im Speicher</div></div><div class="end">' + B.IC.chev + '</div></div>';
-    h += '<div class="row tap" id="cPers"><div class="ic">' + ICON.brain + '</div><div class="tx"><div class="t">Persönlichkeitsteil kennenlernen</div><div class="m">24 Aussagen „trifft zu / nicht zu“ · ohne Wertung</div></div><div class="end">' + B.IC.chev + '</div></div>';
+    const simDesc = c.laufbahn === 'offizier' ? 'Analogien, Matrizen, Mathe' : LB[c.laufbahn].sections.length + ' Teile wie im Karrierecenter';
+    const big = (id, kick, title, sub) => '<button class="ptile" id="' + id + '"><span class="pk">' + kick + '</span><span class="pt">' + title + '</span><span class="ps">' + sub + '</span></button>';
+    h += '<div class="sec">Testen</div><div class="ptiles">';
+    h += big('cSim', 'Simulation · ' + B.esc(LB[c.laufbahn].short), 'Wie im echten CAT', simDesc + ' · ca. ' + simMinutes() + ' Min.');
+    h += big('cAtr', 'Online-Trainer', '25 Fragen in 20 Min.', 'Gemischt, Uhr sichtbar');
+    h += big('cPlace', c.placed ? 'Einstufung' : 'Start hier', c.placed ? 'Stand neu messen' : 'Einstufungstest', c.placed ? 'Zuletzt ' + B.fmtD(B.parseD(c.placed)) : 'Misst deinen Stand');
     h += '</div>';
-    const row = (a) => '<div class="row tap" data-area="' + a + '"><div class="ic">' + ICON.brain + '</div><div class="tx"><div class="t">' + B.esc(AREAS[a].name) + '</div><div class="m">' + B.esc((C.gens[a] || []).map((g) => g.label).join(', ')) + '</div></div><div class="end">' + B.IC.chev + '</div></div>';
-    h += '<div class="sec">Bereich gezielt trainieren</div><div class="card">' + areas.map(row).join('') + '</div>';
+    const GLYPH = { analogie: 'A:B', matrizen: '▦', mathe: '+−', sprache: 'Abc', technik: '⚙', englisch: 'EN', reaktion: '⚡', konz: '山', logik: '1·2·3', raum: '◫', wissen: '?' };
+    const tile = (a) => {
+      const sc = score(c.theta[a] || 0);
+      return '<button class="atile" data-area="' + a + '"><span class="ag">' + GLYPH[a] + '</span><span class="an">' + B.esc(AREAS[a].name) + '</span>' +
+        (c.placed && !AREAS[a].extra ? '<span class="ab"><i style="width:' + sc + '%"></i></span><span class="as">Stand ' + sc + '</span>' : '<span class="as">' + ((C.gens[a] || []).length === 1 ? '1 Aufgabentyp' : (C.gens[a] || []).length + ' Aufgabentypen') + '</span>') + '</button>';
+    };
+    h += '<div class="sec">Bereich trainieren <span class="muted small">mit Erklärungen</span></div><div class="tgrid">' + areas.map(tile).join('') + '</div>';
+    h += '<div class="qrow"><button class="qchip" id="cMist">↻ Fehler wiederholen' + (dm ? ' <b>' + dm + '</b>' : '') + '</button><button class="qchip" id="cPers">☺ Persönlichkeitsteil</button><button class="qchip" id="cExtra">＋ Zusatzbereiche</button></div>';
     const extra = Object.keys(AREAS).filter((a) => !areas.includes(a));
-    h += '<div class="sec">Zusatz <span class="muted small">im echten CAT kaum belegt</span></div><div class="card">' + extra.map(row).join('') + '</div>';
+    h += '<div class="tgrid hidden" id="cExtraGrid">' + extra.map(tile).join('') + '<div class="muted small" style="grid-column:1/-1">Im echten CAT kaum belegt – nur zur Ergänzung.</div></div>';
     // Verlauf
     const hist = c.hist.slice(-8).reverse();
     if (hist.length) {
@@ -606,6 +611,7 @@
     $('cTimed').onchange = (e) => { c.timed = e.target.checked; save(); };
     $('cHide').onchange = (e) => { c.hideClock = e.target.checked; save(); };
     $('cPers').onclick = () => startPers();
+    $('cExtra').onclick = () => { $('cExtraGrid').classList.toggle('hidden'); };
   }
   function scienceHtml() {
     const d = (t, b) => '<details style="border-bottom:1px solid var(--line)"><summary>' + t + '</summary><div class="muted" style="padding-bottom:12px">' + b + '</div></details>';

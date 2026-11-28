@@ -76,3 +76,19 @@ svg.cell rect:first-child{fill:var(--cell-bg)}
 .chip2{padding:8px 12px;font-size:14px;font-weight:600;border-radius:999px;background:var(--fill);color:var(--ink);width:auto}
 .chip2.on{background:var(--accent);color:var(--accent-ink)}
 .tskhead{font-size:22px;margin:22px 4px 0}
+/* CAT-Tab: Testformen als Karten, Bereiche als Kacheln */
+.ptiles{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px}
+.ptile{flex:none;width:72%;max-width:260px;min-height:128px;scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:16px;border:none;background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow);cursor:pointer}
+.ptile .pk{font-size:12px;font-weight:700;opacity:.8;text-transform:uppercase;letter-spacing:.4px}
+.ptile .pt{font-size:20px;font-weight:800;line-height:1.15}
+.ptile .ps{font-size:13px;opacity:.85;margin-top:auto}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.atile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px;border-radius:14px;background:var(--glass);border:1px solid var(--gline);box-shadow:var(--shadow);color:var(--ink);cursor:pointer;min-height:112px;width:100%}
+.atile .ag{width:34px;height:34px;border-radius:9px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--accent2)}
+.atile .an{font-weight:800;font-size:15px;line-height:1.2}
+.atile .ab{display:block;width:100%;height:5px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:auto}
+.atile .ab i{display:block;height:100%;background:var(--accent2)}
+.atile .as{font-size:12px;color:var(--muted)}
+.qrow{display:flex;gap:8px;overflow-x:auto;margin:12px 0 10px;padding-bottom:2px}
+.qchip{flex:none;padding:9px 13px;border-radius:999px;border:1px solid var(--gline);background:var(--glass);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;width:auto}
+.qchip b{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:0 7px;margin-left:4px;font-size:12px}
