@@ -235,8 +235,8 @@
   <button data-v="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</button>
 </nav>
 
-<script src="sync-config.js?v=8"></script>
-<script src="sync.js?v=8"></script>
+<script src="sync-config.js?v=9"></script>
+<script src="sync.js?v=9"></script>
 <script src="cat/config.js?v=6"></script>
 <script src="cat/core.js?v=6"></script>
 <script src="cat/gen-mathe.js?v=6"></script>
@@ -382,11 +382,12 @@
 
   /* ---------- Synchronisierung ---------- */
   function syncStatusTxt() { if (!window.SYNC) return 'nicht verfügbar'; var st = SYNC.status(); return st.state + (st.at && st.state === 'synchronisiert' ? ' · ' + new Date(st.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '') + (st.err ? ' (' + st.err + ')' : ''); }
-  function syncHtml() {
+  function syncBkHtml(){ var b=(window.SYNC&&SYNC.backups)?SYNC.backups():[]; if(!b.length) return ''; return '<label style="margin-top:14px">Vorherigen Stand wiederherstellen</label><div class="muted small">Bevor ein Stand von einem anderen Gerät übernommen wird, sichert die App den Stand dieses Geräts.</div><div class="btnrow" style="flex-wrap:wrap">'+b.map(function(x){ var d=new Date(x.at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); return '<button class="btn2" id="syRes_'+x.kind+'">'+(x.kind==="join"?"Vor dem Verbinden":"Vor letzter Übernahme")+' · '+d+'</button>'; }).join('')+'</div>'; }
+function syncHtml() {
     if (!window.SYNC || !SYNC.configured()) return '<div class="muted">Noch nicht eingerichtet.</div>';
     var c = SYNC.code();
-    if (!c) return '<div class="muted">Handy, iPad usw. automatisch abgleichen. Auf dem Gerät mit deinem aktuellen Stand „Sync starten“, auf den anderen „Code eingeben“.</div><div class="btnrow"><button class="btn" id="syNew">Sync starten</button><button class="btn2" id="syJoin">Code eingeben</button></div>';
-    return '<div class="muted">Status: <b id="syncSt">' + esc(syncStatusTxt()) + '</b></div><label>Dein Sync-Code (geheim halten, auf dem anderen Gerät eingeben)</label><div class="inline"><input readonly value="' + esc(c) + '" id="syCode"><button class="btn2 mini" id="syCopy">Kopieren</button></div><div class="btnrow"><button class="btn2" id="syNow">Jetzt abgleichen</button><button class="ghost" id="syOff">Sync beenden</button></div>';
+    if (!c) return '<div class="muted">Handy, iPad usw. automatisch abgleichen. Auf dem Gerät mit deinem aktuellen Stand „Sync starten“, auf den anderen „Code eingeben“.</div><div class="btnrow"><button class="btn" id="syNew">Sync starten</button><button class="btn2" id="syJoin">Code eingeben</button></div>'+syncBkHtml();
+    return '<div class="muted">Status: <b id="syncSt">' + esc(syncStatusTxt()) + '</b></div><label>Dein Sync-Code (geheim halten, auf dem anderen Gerät eingeben)</label><div class="inline"><input readonly value="' + esc(c) + '" id="syCode"><button class="btn2 mini" id="syCopy">Kopieren</button></div><div class="btnrow"><button class="btn2" id="syNow">Jetzt abgleichen</button><button class="ghost" id="syOff">Sync beenden</button></div>'+syncBkHtml();
   }
   function bindSync() {
     var n = $('syNew'); if (n) n.onclick = function () { SYNC.create().then(function () { render(); }); };
@@ -397,7 +398,8 @@
     };
     var cp = $('syCopy'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(SYNC.code()).then(function () { cp.textContent = 'Kopiert'; }); } catch (e) { $('syCode').select(); } };
     var nw = $('syNow'); if (nw) nw.onclick = function () { SYNC.now().then(function () { var el = $('syncSt'); if (el) el.textContent = syncStatusTxt(); }); };
-    var of = $('syOff'); if (of) of.onclick = function () { confirmDlg('Sync beenden?', 'Dieses Gerät wird nicht mehr abgeglichen. Deine Daten bleiben auf dem Gerät.', 'Beenden', function () { SYNC.off(); render(); }, true); };
+    ['join','last'].forEach(function(kind){ var rb=$('syRes_'+kind); if(rb) rb.onclick=function(){ confirmDlg('Stand wiederherstellen?','Der gesicherte Stand ersetzt den aktuellen auf diesem Gerät'+(SYNC.code()?' und wird an deine anderen Geräte verteilt':'')+'. Der aktuelle Stand wird vorher selbst gesichert, du kannst also zurück.','Wiederherstellen',function(){ SYNC.restore(kind).then(function(){ render(); toast('Stand wiederhergestellt.'); },function(e){ toast(String(e.message||e)); }); },true); }; });
+  var of = $('syOff'); if (of) of.onclick = function () { confirmDlg('Sync beenden?', 'Dieses Gerät wird nicht mehr abgeglichen. Deine Daten bleiben auf dem Gerät.', 'Beenden', function () { SYNC.off(); render(); }, true); };
   }
 
   /* ---------- Navigation ---------- */

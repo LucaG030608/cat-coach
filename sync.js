@@ -38,8 +38,36 @@
       lsSet(tsKey(), String(ts)); setStatus('synchronisiert');
     } catch (e) { setStatus(navigator.onLine ? 'Fehler' : 'offline', e && e.code || String(e)); }
   }
-  function apply(remote) {
+  /* Sicherung des eigenen Stands, bevor ein fremder Stand übernommen wird.
+     'join' = Stand vor dem Code-Eingeben (bleibt bis zum nächsten Verbinden), 'last' = Stand vor der letzten Übernahme. */
+  function bkKey(kind) { return 'sync_prev_' + kind + '_' + o.app; }
+  function backup(kind, incoming) {
+    try {
+      var cur = JSON.stringify(o.getState());
+      if (incoming && cur === incoming) return;
+      lsSet(bkKey(kind), JSON.stringify({ at: Date.now(), data: cur }));
+    } catch (e) {}
+  }
+  function backups() {
+    var out = [];
+    ['join', 'last'].forEach(function (k) {
+      try { var b = JSON.parse(lsGet(bkKey(k)) || 'null'); if (b && b.data) out.push({ kind: k, at: b.at, size: b.data.length }); } catch (e) {}
+    });
+    return out;
+  }
+  async function restore(kind) {
+    var b = JSON.parse(lsGet(bkKey(kind)) || 'null');
+    if (!b || !b.data) throw new Error('Keine Sicherung vorhanden');
+    var data = JSON.parse(b.data);
+    backup('last');
+    o.applyState(data);
+    lsSet(tsKey(), String(Date.now()));
+    await push();
+    return true;
+  }
+  function apply(remote, kind) {
     if (!remote || !remote.data || !(remote.ts > localTs())) return;
+    backup(kind || 'last', remote.data);
     try { o.applyState(JSON.parse(remote.data)); lsSet(tsKey(), String(remote.ts)); setStatus('synchronisiert'); } catch (e) { setStatus('Fehler', 'Daten nicht lesbar'); }
   }
   async function listen() {
@@ -73,9 +101,13 @@
       if (!(await load())) throw new Error('nicht eingerichtet');
       var snap = await fs.getDoc(ref());
       if (!snap.exists()) { lsSet('sync_code', null); throw new Error('Unter diesem Code ist noch nichts gespeichert'); }
-      apply(snap.data()); listen(); return true;
+      apply(snap.data(), 'join'); listen(); return true;
     },
     off: function () { if (unsub) unsub(); unsub = null; lsSet('sync_code', null); setStatus('aus'); },
     now: function () { return push(); },
+    /* Sicherungen des eigenen Stands vor Übernahmen: [{kind:'join'|'last', at, size}] */
+    backups: function () { return o ? backups() : []; },
+    /* Sicherung zurückholen; wird danach auch an die anderen Geräte verteilt */
+    restore: restore,
   };
 })();
