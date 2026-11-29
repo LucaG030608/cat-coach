@@ -235,6 +235,8 @@
   <button data-v="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</button>
 </nav>
 
+<script src="sync-config.js?v=8"></script>
+<script src="sync.js?v=8"></script>
 <script src="cat/config.js?v=6"></script>
 <script src="cat/core.js?v=6"></script>
 <script src="cat/gen-mathe.js?v=6"></script>
@@ -317,7 +319,7 @@
   var KEY = 'catcoach_v1';
   var S = { dienst: '2027-04-01', cat: null, vw: null };
   try { var r = lsGet(KEY); if (r) Object.assign(S, JSON.parse(r)); } catch (e) {}
-  function save() { lsSet(KEY, JSON.stringify(S)); }
+  function save() { lsSet(KEY, JSON.stringify(S)); if (window.SYNC) SYNC.changed(); }
 
   /* ---------- Dialoge ---------- */
   function openDlg(h) { $('dlgSheet').innerHTML = h; $('dlgModal').classList.remove('hidden'); }
@@ -360,11 +362,13 @@
   /* ---------- Mehr ---------- */
   function renderMehr() {
     var h = topbar('Mehr', 'Daten, Sicherung und Hinweise');
+    h += '<div class="sec">Geräte synchronisieren</div><div class="card pad" id="syncCard">' + syncHtml() + '</div>';
     h += '<div class="sec">Daten</div><div class="card">';
     h += '<div class="row tap" id="mOut"><div class="tx"><div class="t">Sicherung kopieren</div><div class="m">Lernstand als Text speichern (z. B. in Notizen)</div></div><div class="end">' + IC.chev + '</div></div>';
     h += '<div class="row tap" id="mIn"><div class="tx"><div class="t">Sicherung einfügen</div><div class="m">Auch ein Backup aus dem BFT-Coach wird erkannt (CAT- und Wissens-Stand)</div></div><div class="end">' + IC.chev + '</div></div></div>';
     h += '<div class="sec">Hinweis</div><div class="card pad"><p style="margin-top:0">Diese App ist ein privates, <b>inoffizielles</b> Lernprojekt und steht in keiner Verbindung zur Bundeswehr.</p><p>Die echten CAT-Aufgaben sind nicht öffentlich. Aufgabentypen, Zeiten und Abläufe sind nach öffentlich zugänglichen Quellen nachgebildet; genaue Werte sind Schätzungen.</p><p style="margin-bottom:0">Offizielle Informationen und den Assessment-Trainer findest du auf <a href="https://www.bundeswehrkarriere.de/dialog/digitales-karrierecenter/assessment-trainer" target="_blank" rel="noopener">bundeswehrkarriere.de</a>.</p></div>';
     $('v-mehr').innerHTML = h;
+    bindSync();
     $('mOut').onclick = function () { openDlg('<div class="sheethead"><div class="ttl">Sicherung</div></div><p class="muted small">Markieren und kopieren:</p><textarea rows="6" readonly>' + esc(JSON.stringify({ catcoach: 1, cat: S.cat, vw: S.vw, dienst: S.dienst })) + '</textarea><div class="btnrow"><button class="btn" id="tOk">OK</button></div>'); $('tOk').onclick = closeDlg; };
     $('mIn').onclick = function () {
       openDlg('<div class="sheethead"><div class="ttl">Sicherung einfügen</div></div><textarea id="bTxt" rows="6" placeholder="Sicherung hier einfügen"></textarea><div id="bErr"></div><div class="btnrow"><button class="btn2" id="cNo">Abbrechen</button><button class="btn" id="cYes">Übernehmen</button></div>');
@@ -374,6 +378,26 @@
         catch (e) { $('bErr').innerHTML = '<div class="fb bad">Keine gültige Sicherung (CAT- oder Wissensdaten fehlen).</div>'; }
       };
     };
+  }
+
+  /* ---------- Synchronisierung ---------- */
+  function syncStatusTxt() { if (!window.SYNC) return 'nicht verfügbar'; var st = SYNC.status(); return st.state + (st.at && st.state === 'synchronisiert' ? ' · ' + new Date(st.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '') + (st.err ? ' (' + st.err + ')' : ''); }
+  function syncHtml() {
+    if (!window.SYNC || !SYNC.configured()) return '<div class="muted">Noch nicht eingerichtet.</div>';
+    var c = SYNC.code();
+    if (!c) return '<div class="muted">Handy, iPad usw. automatisch abgleichen. Auf dem Gerät mit deinem aktuellen Stand „Sync starten“, auf den anderen „Code eingeben“.</div><div class="btnrow"><button class="btn" id="syNew">Sync starten</button><button class="btn2" id="syJoin">Code eingeben</button></div>';
+    return '<div class="muted">Status: <b id="syncSt">' + esc(syncStatusTxt()) + '</b></div><label>Dein Sync-Code (geheim halten, auf dem anderen Gerät eingeben)</label><div class="inline"><input readonly value="' + esc(c) + '" id="syCode"><button class="btn2 mini" id="syCopy">Kopieren</button></div><div class="btnrow"><button class="btn2" id="syNow">Jetzt abgleichen</button><button class="ghost" id="syOff">Sync beenden</button></div>';
+  }
+  function bindSync() {
+    var n = $('syNew'); if (n) n.onclick = function () { SYNC.create().then(function () { render(); }); };
+    var j = $('syJoin'); if (j) j.onclick = function () {
+      openDlg('<div class="sheethead"><div class="ttl">Sync-Code eingeben</div></div><p class="muted small">Achtung: Der Stand auf DIESEM Gerät wird durch den synchronisierten Stand ersetzt.</p><input id="syIn" placeholder="xxxxxxxx-xxxxxxxx-xxxxxxxx" autocapitalize="off" autocorrect="off"><div id="syErr"></div><div class="btnrow"><button class="btn2" id="cNo">Abbrechen</button><button class="btn" id="cYes">Verbinden</button></div>');
+      $('cNo').onclick = closeDlg;
+      $('cYes').onclick = function () { SYNC.join($('syIn').value).then(function () { closeDlg(); render(); toast('Verbunden – Stand übernommen.'); }, function (e) { $('syErr').innerHTML = '<div class="fb bad">' + esc(e.message || e) + '</div>'; }); };
+    };
+    var cp = $('syCopy'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(SYNC.code()).then(function () { cp.textContent = 'Kopiert'; }); } catch (e) { $('syCode').select(); } };
+    var nw = $('syNow'); if (nw) nw.onclick = function () { SYNC.now().then(function () { var el = $('syncSt'); if (el) el.textContent = syncStatusTxt(); }); };
+    var of = $('syOff'); if (of) of.onclick = function () { confirmDlg('Sync beenden?', 'Dieses Gerät wird nicht mehr abgeglichen. Deine Daten bleiben auf dem Gerät.', 'Beenden', function () { SYNC.off(); render(); }, true); };
   }
 
   /* ---------- Navigation ---------- */
@@ -392,6 +416,9 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { var v = b.getAttribute('data-v'); if (location.hash !== '#' + v) location.hash = v; else show(v); }; });
   window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+  if (window.SYNC) SYNC.init({ app: 'cat', getState: function () { return S; },
+    applyState: function (o) { Object.keys(S).forEach(function (k) { delete S[k]; }); Object.assign(S, o); if (!S.dienst) S.dienst = '2027-04-01'; lsSet(KEY, JSON.stringify(S)); CAT.ui.init(window.BFT); CAT.vw.init(window.BFT); if (!document.body.classList.contains('focus')) render(); },
+    onStatus: function () { var el = $('syncSt'); if (el) el.textContent = syncStatusTxt(); } });
   show(location.hash.replace('#', '') || 'start');
 })();
 </script>
