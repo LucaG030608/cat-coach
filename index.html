@@ -208,6 +208,22 @@
   #sessModal .sheet{background:#fff;color:var(--ink)}
   #sessModal .btn{background:var(--navy);border-color:var(--navy);color:#fff}
   .modal .sheet{color:var(--ink)}
+
+  /* ===== Breite Bildschirme (iPad, Laptop) ===== */
+  .wgrp{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+  @media (min-width:900px){ .wgrp{display:flow-root} }
+  @media (min-width:900px){
+    .wrap{max-width:1120px;padding:0 28px 32px}
+    .hero{margin:0 0 6px;border-radius:6px}
+    .wcols{column-count:2;column-gap:24px}
+    .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));overflow:visible;margin:0;padding:4px 0 10px}
+    .tiles .tile{width:auto;max-width:none}
+    .ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));overflow:visible;margin:0}
+    .ptiles .ptile{width:auto;max-width:none}
+    #sessModal .sheet{max-width:820px}
+    .modal .sheet{max-width:720px}
+  }
+  @media (min-width:1360px){ .wrap{max-width:1320px} .wcols.n3{column-count:3} }
 </style>
 
 </head>
@@ -422,6 +438,37 @@ function syncHtml() {
     applyState: function (o) { Object.keys(S).forEach(function (k) { delete S[k]; }); Object.assign(S, o); if (!S.dienst) S.dienst = '2027-04-01'; lsSet(KEY, JSON.stringify(S)); CAT.ui.init(window.BFT); CAT.vw.init(window.BFT); if (!document.body.classList.contains('focus')) render(); },
     onStatus: function () { var el = $('syncSt'); if (el) el.textContent = syncStatusTxt(); } });
   show(location.hash.replace('#', '') || 'start');
+})();
+</script>
+<script>
+/* Breite Bildschirme: Abschnitte (Überschrift + Inhalt) in Spalten verteilen */
+(function(){
+  var HEAD='sec bigq'.split(' ');
+  function isHead(e){ return HEAD.some(function(c){ return e.classList&&e.classList.contains(c); }); }
+  function group(sec){
+    var kids=[].slice.call(sec.children).filter(function(e){ return !e.classList.contains('wcols')&&!e.classList.contains('wgrp'); });
+    if(!kids.some(isHead)) return;
+    var groups=[], cur=null;
+    kids.forEach(function(e){
+      if(isHead(e)){ cur=document.createElement('div'); cur.className='wgrp'; groups.push(cur); }
+      if(cur){ cur.appendChild(e); if(e.matches('.tiles,.ptiles')||e.id==='sPlace') cur.classList.add('wide'); }
+    });
+    var run=[];
+    function flush(){
+      if(run.length===1){ run[0].classList.add('wide'); sec.appendChild(run[0]); }
+      else if(run.length){ var c=document.createElement('div'); c.className='wcols n'+Math.min(run.length,3); run.forEach(function(g){ c.appendChild(g); }); sec.appendChild(c); }
+      run=[];
+    }
+    groups.forEach(function(g){ if(g.classList.contains('wide')){ flush(); sec.appendChild(g); } else run.push(g); });
+    flush();
+  }
+  var secs=[].slice.call(document.querySelectorAll('.wrap > section'));
+  var mo=new MutationObserver(function(list){
+    mo.disconnect();
+    list.forEach(function(m){ try{ group(m.target); }catch(e){} });
+    secs.forEach(function(s){ mo.observe(s,{childList:true}); });
+  });
+  secs.forEach(function(s){ try{ group(s); }catch(e){} mo.observe(s,{childList:true}); });
 })();
 </script>
 </body>
